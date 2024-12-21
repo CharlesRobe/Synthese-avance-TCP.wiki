@@ -1,4 +1,4 @@
-Fiabilité :
+Fiabilité de la Transmission :
 
 - "TCP (Transmission Control Protocol) : portrait du protocole de transport" IONOS, 2 Mars 2020, https://www.ionos.fr/digitalguide/serveur/know-how/presentation-de-tcp/. Consulté le 21 Décembre 2024.
 
@@ -10,3 +10,5 @@ https://openclassrooms.com/fr/courses/2340511-maitrisez-vos-applications-et-rese
 - "Effectuez le suivi des connexions TCP", Gipsa-lab, 
 https://www.gipsa-lab.grenoble-inp.fr/~christian.bulfone/MIASHS-L3/PDF/3-Les_protocoles_UDP_TCP.pdf. Consulté le 21 Décembre 2024.
 Congestion :
+
+---
