@@ -1,43 +1,87 @@
-### **Fiabilité et Contrôle de Congestion dans TCP : Mécanismes et Fonctionnement**
+Cette synthèse présente les mécanismes avancés du protocole TCP, en se concentrant sur deux aspects principaux : la **fiabilité de la transmission** (TRANSP-1) et le **contrôle de congestion** (TRANSP-2).
 
-Le protocole **TCP (Transmission Control Protocol)** est conçu pour offrir un transport fiable des données au niveau de la couche transport du modèle OSI. Pour cela, plusieurs mécanismes sont mis en place afin de garantir une transmission cohérente, ordonnée et sans perte.
+# 1. Fiabilité de la Transmission (TRANSP-1)
 
-#### **1. Établissement de la Connexion (Three-Way Handshake)**  
-L’établissement de la connexion TCP repose sur un échange en **trois étapes** appelé **Three-Way Handshake** :  
-- **SYN** : Le client envoie un paquet SYN au serveur pour indiquer son intention de se connecter.  
-- **SYN-ACK** : Le serveur répond avec un paquet SYN-ACK pour confirmer la réception du SYN et synchroniser ses numéros de séquence.  
-- **ACK** : Enfin, le client envoie un ACK pour confirmer la réception du SYN-ACK.  
+Le protocole TCP (Transmission Control Protocol) garantit un transport fiable des données grâce à plusieurs mécanismes qui assurent la transmission ordonnée et sans perte :
 
-Cette séquence permet d'établir une connexion fiable en s'assurant que les deux parties sont prêtes à échanger des données et que les numéros de séquence sont correctement synchronisés.
 
-#### **2. Numéros de Séquence et Accusés de Réception (ACK)**  
-Chaque paquet TCP transporte un **numéro de séquence** représentant la position du **premier octet** des données envoyées. De plus, le récepteur utilise un **accusé de réception (ACK)** pour signaler le prochain octet attendu.  
-Ce mécanisme assure :  
-- Un suivi précis des paquets envoyés.  
-- Une détection rapide des pertes ou désordres dans les transmissions.
+## 1.1 Établissement de la Connexion (Three-Way Handshake)
 
-#### **3. Somme de Contrôle (Checksum)**  
-La **somme de contrôle** est une valeur calculée sur les données du paquet. À la réception, le récepteur recalculera cette somme et la comparera avec celle envoyée. Si elles ne correspondent pas, cela indique une **erreur d'intégrité**, et les données devront être retransmises.
+1. **Le client envoie un SYN** : Le client initie la connexion en envoyant un paquet SYN avec un numéro de séquence initial (ISN).
 
-#### **4. Temporisation et Retransmission**  
-TCP utilise un mécanisme de **temporisation et de retransmission** pour assurer la réception des paquets :  
-- Si un **accusé de réception (ACK)** n'est pas reçu dans un délai basé sur le **RTT (Round Trip Time)**, le paquet est retransmis.  
-- En cas de perte détectée par trois **ACKs en double**, le mécanisme de **Fast Retransmit** déclenche immédiatement la retransmission du paquet concerné, évitant d'attendre l'expiration du temporisateur.
+2. **Le serveur répond par un SYN-ACK** : Le serveur confirme la réception en envoyant un SYN-ACK avec son propre numéro de séquence et un ACK pour le numéro du client.
 
-#### **5. Contrôle de Flux**  
-Le **contrôle de flux** permet au récepteur d'éviter la surcharge de son **tampon de réception**. Grâce au champ **Window Size**, le récepteur informe l’émetteur de la quantité maximale de données qu’il peut recevoir. L’émetteur ajuste alors dynamiquement la taille de la fenêtre d’envoi pour ne pas saturer le tampon.
+3. **Le client envoie un ACK** : Le client termine l'échange en envoyant un ACK pour confirmer la réception du SYN-ACK du serveur.
 
----
+Ce processus synchronise les numéros de séquence et assure que les deux parties sont prêtes à échanger des données.
+### Exemple 
 
-### **6. Gestion de la Congestion dans TCP**  
-La congestion est une problématique majeure sur les réseaux. TCP implémente plusieurs mécanismes pour la contrôler efficacement :
 
-- **Slow Start** : Au début de la transmission, la fenêtre de congestion démarre avec une petite taille et augmente de façon **exponentielle** à chaque accusé de réception (ACK). Cela permet de tester progressivement la capacité du réseau sans risquer de l'encombrer.
+![IONOS : https://www.ionos.fr/digitalguide/serveur/know-how/presentation-de-tcp/](https://github.com/user-attachments/assets/582aaf89-5d3c-479c-913d-40e297e42e69)
+IONOS : https://www.ionos.fr/digitalguide/serveur/know-how/presentation-de-tcp/
 
-- **Congestion Avoidance** : Une fois qu’un **seuil prédéfini (ssthresh)** est atteint, la croissance de la fenêtre devient **linéaire** plutôt qu'exponentielle, stabilisant ainsi le flux de données.
+## 1.2 Numéros de Séquence et Accusés de Réception (ACK)   
+Chaque paquet TCP contient un numéro de séquence, qui indique la position du premier octet des données envoyées dans le flux. Par exemple, si l'émetteur envoie des données de l'octet 1 à l'octet 100, le numéro de séquence du premier paquet sera 1. Si l'émetteur envoie ensuite un autre paquet contenant les octets 101 à 200, le numéro de séquence sera 101.
 
-- **Fast Retransmit et Fast Recovery** : Lorsqu'un paquet est détecté comme perdu grâce à trois **ACKs en double**, **Fast Retransmit** retransmet immédiatement le paquet concerné. Ensuite, **Fast Recovery** réduit temporairement la taille de la fenêtre de congestion pour limiter l'envoi de nouvelles données jusqu'à ce que le réseau retrouve un état stable.
+Le numéro d'ACK (Accusé de Réception) est envoyé par le récepteur pour signaler le prochain octet attendu. Par exemple, si le récepteur a correctement reçu les octets jusqu'à 100, il envoie un ACK avec le numéro 101 pour indiquer qu'il attend le paquet contenant l'octet 101. Ce système permet un suivi précis des données et une détection rapide des pertes de paquets. Si l'émetteur ne reçoit pas l'ACK attendu dans le délai imparti, il retransmet le paquet manquant.
 
-- **ECN (Explicit Congestion Notification)** : Ce mécanisme permet aux **routeurs** de signaler une congestion imminente avant qu'une perte de paquets ne se produise. Ainsi, TCP peut ajuster sa fenêtre de congestion de manière proactive et éviter une dégradation sévère des performances.
+### Exemple
+Si l'émetteur envoie les paquets A (numéro de séquence 1-100), B (101-200), et C (201-300), et que le récepteur reçoit A et B mais perd C, il enverra un ACK avec le numéro 201, indiquant qu'il attend le paquet C. Si l'émetteur ne reçoit pas cet ACK, il retransmettra C.
 
-Ces mécanismes, lorsqu'ils sont combinés, permettent à TCP d'assurer un **transport fiable et efficace** des données tout en minimisant les effets négatifs liés à la congestion réseau.
+## 1.3 Somme de Contrôle (Checksum) 
+Le checksum dans TCP est utilisé pour vérifier l'intégrité des données transmises. Lors de l'envoi, un checksum est calculé sur les données du paquet et placé dans l'en-tête. Le récepteur, à son tour, recalcule cette somme sur les données reçues. Si les deux sommes correspondent, cela signifie que les données sont intactes. Si elles ne correspondent pas, une erreur de transmission est détectée, ce qui indique que les données ont été corrompues pendant la transmission. Dans ce cas, le récepteur peut demander une retransmission du paquet.
+
+### Exemple
+Supposons que l'émetteur envoie un paquet avec les octets `0x45 0x23 0x78 0xAC`. Le checksum est calculé et ajouté à l'en-tête. Si, pendant la transmission, un octet est corrompu et devient `0x46` à la place de `0x45`, le récepteur recalculera le checksum sur les octets reçus. Si la somme ne correspond pas, une erreur sera détectée et le paquet sera rejeté, entraînant une retransmission.
+
+## 1.4 Temporisation et Retransmission 
+TCP utilise un mécanisme de temporisation pour retransmettre les paquets non confirmés. Lorsqu'un paquet est envoyé, un timer est démarré, et si l'accusé de réception (ACK) pour ce paquet n'est pas reçu dans un délai basé sur le Round Trip Time (RTT), le paquet est retransmis. Par exemple, si l'émetteur envoie un paquet avec le numéro de séquence 101, il attend un ACK dans un délai de 100 ms. Si l'ACK n'arrive pas dans ce délai, le paquet est retransmis.
+
+En cas de détection de perte de paquet, TCP utilise un mécanisme appelé retransmission rapide (Fast Retransmit). Lorsqu'un récepteur détecte un paquet manquant, il envoie des ACKs en double pour le dernier paquet reçu, ce qui indique à l'émetteur que la transmission est incomplète. Après la réception de trois ACKs en double, l'émetteur active le mécanisme Fast Retransmit et retransmet immédiatement le paquet perdu, sans attendre que le timer expire. Cela réduit le délai de retransmission et améliore l'efficacité de la communication.
+
+### Exemple 
+Si l'émetteur envoie les paquets A, B, C et D, et que le paquet C est perdu, le récepteur enverra un ACK pour A, puis pour B, et trois ACKs en double pour D. Dès que l'émetteur reçoit ces trois ACKs en double, il retransmet immédiatement le paquet C sans attendre la fin du timer.
+
+## 1.5 Window Size :  
+Le mécanisme de window size (taille de fenêtre) dans TCP permet de gérer la congestion du réseau et d'éviter la surcharge du tampon de réception du récepteur. Le champ Window Size dans l'en-tête TCP signale à l'émetteur la quantité maximale de données que le récepteur peut gérer à un moment donné. Par exemple, si la taille de fenêtre du récepteur est 500 octets, l'émetteur peut envoyer jusqu'à 500 octets de données sans attendre d'ACK.
+
+Cela permet de réguler le flux de données et de s'assurer que l'émetteur ne surcharge pas le récepteur. Si le récepteur a un tampon de 500 octets et que 300 octets ont déjà été reçus, la fenêtre de réception sera de 200 octets, ce qui signifie que l'émetteur peut encore envoyer 200 octets supplémentaires avant de recevoir un nouvel ACK.
+
+### Exemple :  
+Si la fenêtre de réception du récepteur est de 1000 octets, l'émetteur peut envoyer des paquets de données jusqu'à ce qu'il atteigne cette limite. Une fois que l'émetteur a reçu un ACK et que le récepteur a de nouveau de l'espace dans son tampon, la fenêtre se met à jour et l'émetteur peut envoyer plus de données.
+
+# 2. Contrôle de Congestion (TRANSP-2)
+
+Le contrôle de congestion dans TCP vise à éviter la surcharge des réseaux en adaptant dynamiquement la vitesse de transmission en fonction des conditions du réseau. Plusieurs mécanismes sont utilisés :
+
+
+## 2.1 Slow Start  
+Au début de la transmission, la taille de la fenêtre de congestion est très petite, souvent initialisée à un seul segment (par exemple, 1 ou 2 MSS – Maximum Segment Size). À chaque fois que l'émetteur reçoit un accusé de réception (ACK), la taille de la fenêtre de congestion augmente exponentiellement. Cela permet d'envoyer rapidement des données lorsque le réseau semble stable.
+
+### Exemple 
+Si la taille initiale de la fenêtre de congestion est 1 segment (MSS), après le premier ACK reçu, la taille de la fenêtre augmente à 2 segments. Ensuite, après chaque ACK, elle double encore : 4 segments, puis 8, et ainsi de suite, jusqu'à ce que le seuil ssthresh (seuil de congestion) soit atteint.
+
+
+## 2.2 Congestion Avoidance  
+Lorsque la taille de la fenêtre de congestion atteint le seuil ssthresh, la croissance de la fenêtre devient linéaire, au lieu d'exponentielle, pour éviter une surcharge rapide du réseau. Cela permet de stabiliser le flux de données en ralentissant l'augmentation de la fenêtre.
+
+### Exemple  
+Supposons que le seuil de congestion ssthresh soit de 16 segments. Dès que la taille de la fenêtre atteint 16 segments, elle commence à croître plus lentement, par exemple, d'un segment supplémentaire par chaque ACK reçu (augmentation linéaire). Cela permet de contrôler la quantité de données envoyées dans le réseau, évitant une congestion soudaine.
+
+## 2.3 Fast Retransmit et Fast Recovery
+Lorsque TCP détecte la perte d'un paquet (généralement via trois ACKs en double), il active immédiatement le mécanisme de Fast Retransmit, retransmettant le paquet perdu sans attendre l'expiration du timer. Ensuite, le mécanisme de Fast Recovery est utilisé pour ajuster la taille de la fenêtre de congestion et éviter d'envoyer trop de données pendant que la congestion est encore présente.
+
+### Exemple  
+Si l'émetteur envoie les paquets A, B, C, D et que le paquet C est perdu, le récepteur envoie des ACKs en double pour le paquet B (par exemple, un ACK pour B, puis un autre pour B, puis un troisième). Lorsqu'un émetteur reçoit ces trois ACKs en double, il déclenche la retransmission rapide du paquet C. Ensuite, avec Fast Recovery, la taille de la fenêtre de congestion est réduite temporairement, souvent à la moitié de sa valeur actuelle, pour limiter l'envoi de nouvelles données jusqu'à ce que la congestion soit résolue.
+
+
+## 2.4 ECN (Explicit Congestion Notification)
+L'ECN permet aux routeurs de signaler la congestion imminente dans le réseau avant que la perte de paquets ne se produise. Cela permet à TCP de réduire de manière proactive la taille de la fenêtre de congestion pour éviter une surcharge. Lorsqu'un routeur détecte la congestion, il marque les paquets avec un signal ECN, qui est ensuite envoyé à l'émetteur pour qu'il réduise la taille de la fenêtre de congestion.
+
+### Exemple  
+Supposons que des paquets soient envoyés via un réseau avec ECN activé. Si un routeur détecte une congestion imminente, il marque les paquets avec un signal ECN. L'émetteur, en recevant ces paquets marqués, réduit immédiatement la taille de sa fenêtre de congestion pour éviter la perte de paquets et prévenir la surcharge du réseau, sans attendre que des paquets soient réellement perdus.
+
+--
+
+Ces mécanismes combinés assurent non seulement une transmission fiable des données, mais aussi une gestion efficace de la congestion afin d’optimiser les performances du réseau et minimiser les pertes de données.
+
