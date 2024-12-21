@@ -1,0 +1,1 @@
+conversation chatGPT : https://chatgpt.com/share/676706b3-075c-8010-88a2-d173a7bba1a2
