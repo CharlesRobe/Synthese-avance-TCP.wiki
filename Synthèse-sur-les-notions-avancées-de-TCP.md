@@ -81,7 +81,7 @@ L'ECN permet aux routeurs de signaler la congestion imminente dans le réseau av
 ### Exemple  
 Supposons que des paquets soient envoyés via un réseau avec ECN activé. Si un routeur détecte une congestion imminente, il marque les paquets avec un signal ECN. L'émetteur, en recevant ces paquets marqués, réduit immédiatement la taille de sa fenêtre de congestion pour éviter la perte de paquets et prévenir la surcharge du réseau, sans attendre que des paquets soient réellement perdus.
 
---
+---
 
 Ces mécanismes combinés assurent non seulement une transmission fiable des données, mais aussi une gestion efficace de la congestion afin d’optimiser les performances du réseau et minimiser les pertes de données.
 
