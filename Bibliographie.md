@@ -14,6 +14,7 @@ Congestion :
 ---
 
 Contrôle de Congestion : 
+
 -"Contrôle de congestion dans le protocole TCP", Eugen Dedu, Septembre 2018, http://eugen.dedu.free.fr/teaching/tcp/cours.pdf. Consulté le 21 Décembre 2024.
+
 -"Algorithme TCP, Wikipédia, 5 Juin 2024,https://fr.wikipedia.org/wiki/Algorithme_TCP. Consulté le 21 Décembre 2024.
--
