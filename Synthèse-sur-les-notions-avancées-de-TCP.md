@@ -1,4 +1,8 @@
-Cette synthèse présente les mécanismes avancés du protocole TCP, en se concentrant sur deux aspects principaux : la **fiabilité de la transmission** (TRANSP-1) et le **contrôle de congestion** (TRANSP-2).
+# Introduction
+
+Le protocole TCP (Transmission Control Protocol) est l'un des protocoles fondamentaux des réseaux modernes, garantissant une communication fiable et efficace entre les appareils connectés. Cette synthèse explique deux aspects de TCP : la fiabilité de la transmission (TRANSP-1) et le contrôle de congestion (TRANSP-2). Ces mécanismes assurent non seulement que les données sont correctement transmises et reçues, mais également que le réseau reste stable et performant même en période de forte utilisation.
+
+---
 
 # 1. Fiabilité de la Transmission (TRANSP-1)
 
@@ -50,6 +54,8 @@ Cela permet de réguler le flux de données et de s'assurer que l'émetteur ne s
 ### Exemple :  
 Si la fenêtre de réception du récepteur est de 1000 octets, l'émetteur peut envoyer des paquets de données jusqu'à ce qu'il atteigne cette limite. Une fois que l'émetteur a reçu un ACK et que le récepteur a de nouveau de l'espace dans son tampon, la fenêtre se met à jour et l'émetteur peut envoyer plus de données.
 
+---
+
 # 2. Contrôle de Congestion (TRANSP-2)
 
 Le contrôle de congestion dans TCP vise à éviter la surcharge des réseaux en adaptant dynamiquement la vitesse de transmission en fonction des conditions du réseau. Plusieurs mécanismes sont utilisés :
@@ -69,10 +75,11 @@ Lorsque la taille de la fenêtre de congestion atteint le seuil ssthresh, la cro
 Supposons que le seuil de congestion ssthresh soit de 16 segments. Dès que la taille de la fenêtre atteint 16 segments, elle commence à croître plus lentement, par exemple, d'un segment supplémentaire par chaque ACK reçu (augmentation linéaire). Cela permet de contrôler la quantité de données envoyées dans le réseau, évitant une congestion soudaine.
 
 ## 2.3 Fast Retransmit et Fast Recovery
-Lorsque TCP détecte la perte d'un paquet (généralement via trois ACKs en double), il active immédiatement le mécanisme de Fast Retransmit, retransmettant le paquet perdu sans attendre l'expiration du timer. Ensuite, le mécanisme de Fast Recovery est utilisé pour ajuster la taille de la fenêtre de congestion et éviter d'envoyer trop de données pendant que la congestion est encore présente.
 
-### Exemple  
-Si l'émetteur envoie les paquets A, B, C, D et que le paquet C est perdu, le récepteur envoie des ACKs en double pour le paquet B (par exemple, un ACK pour B, puis un autre pour B, puis un troisième). Lorsqu'un émetteur reçoit ces trois ACKs en double, il déclenche la retransmission rapide du paquet C. Ensuite, avec Fast Recovery, la taille de la fenêtre de congestion est réduite temporairement, souvent à la moitié de sa valeur actuelle, pour limiter l'envoi de nouvelles données jusqu'à ce que la congestion soit résolue.
+Lorsque TCP détecte la perte d'un paquet (généralement via trois ACKs en double), il active immédiatement le mécanisme de **Fast Retransmit** pour retransmettre le paquet perdu sans attendre l'expiration du timer. Cependant, cette retransmission seule ne suffit pas à résoudre la congestion. C'est pourquoi le mécanisme de **Fast Recovery** prend immédiatement le relais. Il ajuste la taille de la fenêtre de congestion pour éviter de surcharger le réseau pendant la phase de récupération, permettant ainsi à la transmission de continuer de manière contrôlée jusqu'à ce que la congestion soit résolue. Ces deux mécanismes agissent donc de manière complémentaire : Fast Retransmit permet une réaction rapide à la perte de paquets, tandis que Fast Recovery stabilise le flux de données pour éviter une nouvelle congestion.
+
+###Exemple
+Si l'émetteur envoie les paquets A, B, C, D et que le paquet C est perdu, le récepteur envoie des ACKs en double pour le dernier paquet correctement reçu (par exemple, un ACK pour B, suivi de deux autres ACKs identiques). Lorsque l'émetteur reçoit trois ACKs en double, il active immédiatement **Fast Retransmit** pour renvoyer le paquet C. Ensuite, **Fast Recovery** ajuste la fenêtre de congestion, généralement en la réduisant de moitié, pour éviter un envoi excessif de nouveaux paquets pendant la phase de récupération. Cela permet de maintenir un équilibre entre performance et stabilité du réseau.
 
 
 ## 2.4 ECN (Explicit Congestion Notification)
@@ -83,5 +90,8 @@ Supposons que des paquets soient envoyés via un réseau avec ECN activé. Si un
 
 ---
 
-Ces mécanismes combinés assurent non seulement une transmission fiable des données, mais aussi une gestion efficace de la congestion afin d’optimiser les performances du réseau et minimiser les pertes de données.
+# Conclusion
+
+Le protocole TCP repose sur des mécanismes multiples pour garantir une transmission fiable et pour gérer efficacement la congestion du réseau. Grâce à des techniques telles que le Three-Way Handshake, les numéros de séquence, la retransmission rapide, l'ECN, … TCP s'assure que les données circulent de manière ordonnée, sécurisée et optimale.
+
 
